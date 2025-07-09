@@ -1,0 +1,237 @@
+.qr-generator {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.qr-generator-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  gap: 1rem;
+}
+
+.qr-generator-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 0.5rem 0;
+}
+
+.qr-generator-header p {
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.qr-codes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.no-qr-codes {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--text-secondary);
+}
+
+.no-qr-codes svg {
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+.no-qr-codes h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.no-qr-codes p {
+  margin: 0 0 2rem 0;
+}
+
+.qr-code-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.qr-code-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.qr-code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.qr-code-header h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.qr-status {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.qr-status.active {
+  background: var(--success-color-alpha);
+  color: var(--success-color);
+}
+
+.qr-status.expired {
+  background: var(--error-color-alpha);
+  color: var(--error-color);
+}
+
+.qr-status.rotated {
+  background: var(--info-color-alpha);
+  color: var(--info-color);
+}
+
+.qr-code-image {
+  text-align: center;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: white;
+  border-radius: 8px;
+}
+
+.qr-code-image img {
+  max-width: 100%;
+  height: auto;
+  max-height: 200px;
+}
+
+.qr-code-info {
+  margin-bottom: 1rem;
+}
+
+.qr-code-info .info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.qr-code-info .info-item:last-child {
+  border-bottom: none;
+}
+
+.qr-code-info label {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.qr-code-info span {
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.qr-code-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.qr-code-actions .btn {
+  padding: 0.5rem;
+  min-width: auto;
+}
+
+.qr-generator-info {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.qr-generator-info h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 1rem 0;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.info-grid .info-item h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 0.75rem 0;
+}
+
+.info-grid .info-item ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.info-grid .info-item li {
+  padding: 0.25rem 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  position: relative;
+  padding-left: 1rem;
+}
+
+.info-grid .info-item li::before {
+  content: "•";
+  color: var(--primary-color);
+  position: absolute;
+  left: 0;
+}
+
+@media (max-width: 768px) {
+  .qr-generator {
+    padding: 1rem;
+  }
+  
+  .qr-generator-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .qr-generator-header h1 {
+    font-size: 1.75rem;
+  }
+  
+  .qr-codes-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .qr-code-actions {
+    flex-wrap: wrap;
+  }
+  
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+} 

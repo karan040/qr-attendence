@@ -1,0 +1,296 @@
+/* Dashboard.css */
+
+.dashboard-root {
+  min-height: 100vh;
+  background: #fff;
+  padding: 1.2rem 0.5rem 1rem 0.5rem;
+}
+
+.dashboard-welcome {
+  background: linear-gradient(90deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+  border-radius: var(--radius-xl);
+  padding: 1.2rem 1rem;
+  color: var(--white);
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-lg);
+  animation: fadeIn 0.7s;
+}
+
+.dashboard-stats {
+  margin-bottom: 1.2rem;
+}
+
+.dashboard-stats .card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 0.8rem 0.6rem;
+  border: 1.5px solid #f3f4f6;
+}
+
+.dashboard-actions {
+  margin-bottom: 1.2rem;
+}
+
+.dashboard-actions .card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 0.7rem 0.5rem;
+  transition: box-shadow 0.2s, transform 0.2s;
+  border: none;
+}
+
+.dashboard-actions .card:hover {
+  box-shadow: var(--shadow-xl);
+  transform: translateY(-4px) scale(1.03);
+}
+
+.dashboard-recent {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: none;
+  border: 1.5px solid #f3f4f6;
+  padding: 1rem 0.7rem;
+  margin-top: 1rem;
+  animation: fadeIn 0.7s;
+}
+
+.dashboard-recent .flex.items-center.justify-between.mb-6 {
+  border-bottom: 1px solid var(--gray-200);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.dashboard-recent .flex.items-center.justify-between.p-4 {
+  background: #fff;
+  border-radius: 12px;
+  border: 1.5px solid #f3f4f6;
+  transition: background 0.2s, box-shadow 0.2s;
+  margin-bottom: 0.2rem;
+  padding: 0.7rem 0.5rem;
+}
+
+.dashboard-recent .flex.items-center.justify-between.p-4:hover {
+  background: var(--primary-light);
+  box-shadow: var(--shadow-md);
+}
+
+.dashboard-welcome-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dashboard-avatar {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-light);
+  border-radius: 50%;
+  box-shadow: var(--shadow-md);
+  margin-right: 1rem;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--white);
+  font-size: 1.2rem;
+}
+
+.avatar-initials {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  background: var(--white);
+  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.dashboard-welcome-text {
+  flex: 1;
+}
+
+.dashboard-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 0.2rem;
+  letter-spacing: -1px;
+}
+
+.dashboard-subtitle {
+  font-size: 0.95rem;
+  color: var(--primary-light);
+  font-weight: 500;
+}
+
+.dashboard-connection {
+  min-width: 80px;
+  text-align: right;
+}
+
+.event-status-badge {
+  display: inline-block;
+  padding: 0.2em 0.6em;
+  font-size: 0.7em;
+  font-weight: 600;
+  border-radius: 999px;
+  text-transform: capitalize;
+  letter-spacing: 0.02em;
+  box-shadow: var(--shadow-sm);
+  margin-left: 0.3rem;
+  border: 1.5px solid transparent;
+}
+
+.text-blue-600.bg-blue-100.event-status-badge {
+  background: linear-gradient(90deg, #dbeafe 60%, #93c5fd 100%);
+  color: #2563eb;
+  border-color: #60a5fa;
+}
+.text-green-600.bg-green-100.event-status-badge {
+  background: linear-gradient(90deg, #d1fae5 60%, #6ee7b7 100%);
+  color: #059669;
+  border-color: #34d399;
+}
+.text-gray-600.bg-gray-100.event-status-badge {
+  background: linear-gradient(90deg, #f3f4f6 60%, #d1d5db 100%);
+  color: #4b5563;
+  border-color: #9ca3af;
+}
+
+/* Make dashboard icons larger and more colorful */
+.dashboard-stats .card .p-3 > svg,
+.dashboard-actions .card .p-3 > svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  filter: drop-shadow(0 2px 6px rgba(59,130,246,0.10));
+}
+
+.dashboard-actions .card .p-3.bg-primary-color {
+  background: linear-gradient(135deg, #3b82f6 60%, #2563eb 100%);
+}
+.dashboard-actions .card .p-3.bg-secondary-color {
+  background: linear-gradient(135deg, #10b981 60%, #059669 100%);
+}
+.dashboard-actions .card .p-3.bg-accent-color {
+  background: linear-gradient(135deg, #fbbf24 60%, #f59e0b 100%);
+}
+
+@media (max-width: 768px) {
+  .dashboard-welcome, .dashboard-recent {
+    padding: 0.7rem 0.2rem;
+  }
+  .dashboard-stats .card, .dashboard-actions .card {
+    padding: 0.5rem 0.2rem;
+  }
+  .dashboard-welcome-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .dashboard-avatar {
+    margin-right: 0;
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* Always horizontal row for dashboard stats */
+.dashboard-stats-row {
+  display: flex;
+  flex-direction: row;
+  gap: 1.1rem;
+  flex-wrap: nowrap;
+}
+
+/* Make each stats card expand equally */
+.dashboard-stats-row .card {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
+  border: 1.5px solid #f3f4f6;
+  box-shadow: none;
+}
+
+/* Large horizontal row for attendee actions */
+.dashboard-actions-row-large {
+  display: flex;
+  flex-direction: row;
+  gap: 2rem;
+  flex-wrap: nowrap;
+  margin-bottom: 1.2rem;
+}
+
+.big-action-card {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2.2rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: #fff;
+  border: 1.5px solid #f3f4f6;
+  box-shadow: none;
+  transition: none;
+}
+
+.big-action-card:hover {
+  box-shadow: 0 8px 40px 0 rgba(80, 112, 255, 0.18);
+  transform: translateY(-4px) scale(1.04);
+}
+
+.big-action-content {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.big-action-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 1.2rem;
+  font-size: 2.5rem;
+}
+
+.big-action-icon.bg-primary-color,
+.big-action-icon.bg-secondary-color,
+.big-action-icon.bg-accent-color {
+  background: none;
+}
+
+.big-action-text h3 {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 0.3rem;
+  letter-spacing: -1px;
+  color: #222;
+}
+
+.big-action-text p {
+  font-size: 1.1rem;
+  color: #666;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* Add border to any generic .card or .field class */
+.card, .field, .input, .form-group, .sidebar-card, .profile-card, .event-stats, .event-reminder, .event-completed {
+  border: 1.5px solid #f3f4f6 !important;
+  background: #fff;
+  border-radius: 12px;
+} 
