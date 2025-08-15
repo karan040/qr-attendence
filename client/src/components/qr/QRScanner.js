@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import Loading from '../common/Loading';
 import './QRScanner.css';
 import QrScanner from 'react-qr-scanner';
+import axios from '../../axios';
 
 const QRScanner = () => {
   const navigate = useNavigate();
@@ -58,8 +59,10 @@ const QRScanner = () => {
     try {
       // Parse QR data
       const qrInfo = JSON.parse(qrData);
+      const eventId = qrInfo.eventId || qrInfo.eventID || qrInfo.event_id;
+      const qrToken = qrInfo.token || qrInfo.code; // support both
       
-      if (!qrInfo.eventId || !qrInfo.token) {
+      if (!eventId || !qrToken) {
         toast.error('Invalid QR code');
         return;
       }
@@ -86,31 +89,19 @@ const QRScanner = () => {
       }
 
       // Send check-in request
-      const response = await fetch('/api/attendance/check-in', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify({
-          eventId: qrInfo.eventId,
-          qrToken: qrInfo.token,
-          location
-        })
+      const response = await axios.post('/api/attendance/check-in', {
+        eventId: String(eventId),
+        qrToken: String(qrToken),
+        location
       });
 
-      const data = await response.json();
-
-      if (response.ok) {
-        toast.success('Check-in successful!');
-        setResult({ ...qrInfo, success: true, eventName: data.eventName });
-      } else {
-        toast.error(data.message || 'Check-in failed');
-        setResult({ ...qrInfo, success: false, error: data.message });
-      }
+      const data = response.data;
+      toast.success('Check-in successful!');
+      setResult({ success: true, eventName: data?.eventName });
     } catch (error) {
-      toast.error('Invalid QR code format');
-      setResult({ success: false, error: 'Invalid QR code format' });
+      const message = error.response?.data?.message || 'Check-in failed';
+      toast.error(message);
+      setResult({ success: false, error: message });
     } finally {
       setLoading(false);
     }

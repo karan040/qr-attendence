@@ -3,7 +3,7 @@ import './Dashboard.css';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSocket } from '../../contexts/SocketContext';
-import axios from 'axios';
+import axios from "../../axios";
 import { 
   FaCalendarAlt, 
   FaUsers, 

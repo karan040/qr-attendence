@@ -6,6 +6,7 @@ import { AiOutlineQrcode } from 'react-icons/ai';
 import toast from 'react-hot-toast';
 import Loading from '../common/Loading';
 import './EventDetail.css';
+import axios from '../../axios';
 
 const EventDetail = () => {
   const { id } = useParams();
@@ -18,27 +19,25 @@ const EventDetail = () => {
 
   useEffect(() => {
     fetchEventDetails();
-    fetchQrStatusAndImage();
+    // QR status/image will be triggered after event loads and we confirm organizer
   }, [id]);
 
   const fetchEventDetails = async () => {
     try {
-      const response = await fetch(`/api/events/${id}`, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        setEvent(data.data);
-        setIsRegistered(data.data?.userStatus?.isRegistered || false);
+      const response = await axios.get(`/api/events/${id}`);
+      const data = response.data;
+      setEvent(data.data);
+      setIsRegistered(data.data?.userStatus?.isRegistered || false);
+
+      const isOrganizer = user?.role === 'organizer' && data.data?.organizer_id === user?.id;
+      if (isOrganizer) {
+        fetchQrStatusAndImage();
       } else {
-        toast.error('Failed to fetch event details');
-        navigate('/events');
+        // Non-organizers can still view QR image if available (no status fetch)
+        fetchQrImageOnly();
       }
     } catch (error) {
-      toast.error('Error fetching event details');
+      toast.error(error.response?.data?.message || 'Failed to fetch event details');
       navigate('/events');
     } finally {
       setLoading(false);
@@ -48,26 +47,28 @@ const EventDetail = () => {
   const fetchQrStatusAndImage = async () => {
     setQrInfo(qr => ({ ...qr, loading: true }));
     try {
-      // Fetch QR status
-      const statusRes = await fetch(`/api/qr/status/${id}`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-      });
-      let expiresAt = '', isExpired = false;
-      if (statusRes.ok) {
-        const statusData = await statusRes.json();
-        expiresAt = statusData.data.expiresAt;
-        isExpired = statusData.data.isExpired;
-      }
-      // Fetch QR image
-      const imageRes = await fetch(`/api/qr/image/${id}`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-      });
-      if (imageRes.ok) {
-        const imageData = await imageRes.json();
-        setQrInfo({ loading: false, hasQr: true, qrImage: imageData.data.qrCode, expiresAt, isExpired });
-      } else {
-        setQrInfo({ loading: false, hasQr: false, qrImage: '', expiresAt, isExpired });
-      }
+      // Organizer-only status
+      const statusRes = await axios.get(`/api/qr/status/${id}`);
+      const statusData = statusRes.data?.data || {};
+      const expiresAt = statusData.expiresAt || '';
+      const isExpired = !!statusData.isExpired;
+
+      // Image (available to authenticated users)
+      const imageRes = await axios.get(`/api/qr/image/${id}`);
+      const qrImage = imageRes.data?.data?.qrCode || '';
+      setQrInfo({ loading: false, hasQr: !!qrImage, qrImage, expiresAt, isExpired });
+    } catch (e) {
+      // If status 403 (not organizer), gracefully fallback to image only
+      fetchQrImageOnly();
+    }
+  };
+
+  const fetchQrImageOnly = async () => {
+    setQrInfo(qr => ({ ...qr, loading: true }));
+    try {
+      const imageRes = await axios.get(`/api/qr/image/${id}`);
+      const qrImage = imageRes.data?.data?.qrCode || '';
+      setQrInfo({ loading: false, hasQr: !!qrImage, qrImage, expiresAt: '', isExpired: false });
     } catch (e) {
       setQrInfo({ loading: false, hasQr: false, qrImage: '', expiresAt: '', isExpired: false });
     }
@@ -75,63 +76,33 @@ const EventDetail = () => {
 
   const handleRegister = async () => {
     try {
-      const response = await fetch(`/api/events/${id}/register`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      
-      if (response.ok) {
-        toast.success('Successfully registered for event!');
-        setIsRegistered(true);
-        fetchEventDetails(); // Refresh data
-      } else {
-        const data = await response.json();
-        toast.error(data.message || 'Failed to register for event');
-      }
+      await axios.post(`/api/events/${id}/register`);
+      toast.success('Successfully registered for event!');
+      setIsRegistered(true);
+      fetchEventDetails();
     } catch (error) {
-      toast.error('Error registering for event');
+      toast.error(error.response?.data?.message || 'Failed to register for event');
     }
   };
 
   const handleUnregister = async () => {
     try {
-      const response = await fetch(`/api/events/${id}/unregister`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      
-      if (response.ok) {
-        toast.success('Successfully unregistered from event');
-        setIsRegistered(false);
-        fetchEventDetails(); // Refresh data
-      } else {
-        toast.error('Failed to unregister from event');
-      }
+      await axios.delete(`/api/events/${id}/unregister`);
+      toast.success('Successfully unregistered from event');
+      setIsRegistered(false);
+      fetchEventDetails();
     } catch (error) {
-      toast.error('Error unregistering from event');
+      toast.error(error.response?.data?.message || 'Failed to unregister from event');
     }
   };
 
   const handleGenerateQR = async () => {
     setQrInfo(qr => ({ ...qr, loading: true }));
     try {
-      const response = await fetch(`/api/qr/generate/${id}`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-      });
-      if (response.ok) {
-        await fetchQrStatusAndImage();
-      } else {
-        toast.error('Failed to generate QR code');
-        setQrInfo(qr => ({ ...qr, loading: false, hasQr: false, qrImage: '' }));
-      }
+      await axios.post(`/api/qr/generate/${id}`);
+      await fetchQrStatusAndImage();
     } catch (e) {
-      toast.error('Error generating QR code');
+      toast.error('Failed to generate QR code');
       setQrInfo(qr => ({ ...qr, loading: false, hasQr: false, qrImage: '' }));
     }
   };
@@ -142,30 +113,20 @@ const EventDetail = () => {
     }
 
     try {
-      const response = await fetch(`/api/events/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      
-      if (response.ok) {
-        toast.success('Event deleted successfully');
-        navigate('/events');
-      } else {
-        toast.error('Failed to delete event');
-      }
+      await axios.delete(`/api/events/${id}`);
+      toast.success('Event deleted successfully');
+      navigate('/events');
     } catch (error) {
-      toast.error('Error deleting event');
+      toast.error(error.response?.data?.message || 'Failed to delete event');
     }
   };
 
   if (loading) return <Loading />;
   if (!event) return <div>Event not found</div>;
 
-  const isOrganizer = user.role === 'organizer' && event.organizerId === user.id;
-  const isUpcoming = new Date(event.date) > new Date();
-  const isPast = new Date(event.date) < new Date();
+  const isOrganizer = user.role === 'organizer' && event.organizer_id === user.id;
+  const isUpcoming = event.start_date ? new Date(event.start_date) > new Date() : false;
+  const isPast = event.end_date ? new Date(event.end_date) < new Date() : false;
 
   return (
     <div className="event-detail">
@@ -194,7 +155,6 @@ const EventDetail = () => {
               </button>
             </>
           )}
-          
           {!isOrganizer && isUpcoming && (
             <button 
               onClick={isRegistered ? handleUnregister : handleRegister}
@@ -253,21 +213,6 @@ const EventDetail = () => {
               <p>{event.requirements}</p>
             </div>
           )}
-
-          {event.organizer && (
-            <div className="event-organizer">
-              <h3>Organizer</h3>
-              <div className="organizer-info">
-                <div className="organizer-avatar">
-                  {event.organizer.name.charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <h4>{event.organizer.name}</h4>
-                  <p>{event.organizer.email}</p>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
         <div className="event-detail-sidebar">
@@ -316,7 +261,7 @@ const EventDetail = () => {
         ) : qrInfo.hasQr && !qrInfo.isExpired ? (
           <>
             <img src={qrInfo.qrImage} alt="Event QR Code" style={{ width: 220, height: 220, margin: '1rem auto' }} />
-            <p>Expires at: {qrInfo.expiresAt}</p>
+            {qrInfo.expiresAt && <p>Expires at: {qrInfo.expiresAt}</p>}
             {isOrganizer && (
               <button className="btn btn-outline" onClick={handleGenerateQR} style={{ marginTop: 8 }}>Regenerate QR</button>
             )}

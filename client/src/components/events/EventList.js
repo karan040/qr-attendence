@@ -5,6 +5,7 @@ import { FiPlus, FiSearch, FiCalendar, FiMapPin, FiUsers } from 'react-icons/fi'
 import toast from 'react-hot-toast';
 import Loading from '../common/Loading';
 import './EventList.css';
+import axios from '../../axios';
 
 const EventList = () => {
   const { user } = useAuth();
@@ -21,25 +22,11 @@ const EventList = () => {
 
   const fetchEvents = async () => {
     try {
-      const response = await fetch('/api/events', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        console.log('Events API response:', data);
-        if (data.data && data.data.length > 0) {
-          console.log('First event fields:', Object.keys(data.data[0]));
-          console.log('First event data:', data.data[0]);
-        }
-        setEvents(data.data || []);
-      } else {
-        toast.error('Failed to fetch events');
-      }
+      const response = await axios.get('/api/events');
+      const data = response.data;
+      setEvents(data.data || []);
     } catch (error) {
-      toast.error('Error fetching events');
+      toast.error(error.response?.data?.message || 'Failed to fetch events');
     } finally {
       setLoading(false);
     }
@@ -48,41 +35,20 @@ const EventList = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this event? This action cannot be undone.')) return;
     try {
-      const response = await fetch(`/api/events/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      if (response.ok) {
-        toast.success('Event deleted successfully');
-        setEvents(events => events.filter(e => e.id !== id));
-      } else {
-        const error = await response.json();
-        toast.error(error.message || 'Failed to delete event');
-      }
+      await axios.delete(`/api/events/${id}`);
+      toast.success('Event deleted successfully');
+      setEvents(events => events.filter(e => e.id !== id));
     } catch (error) {
-      toast.error('Error deleting event');
+      toast.error(error.response?.data?.message || 'Failed to delete event');
     }
   };
 
   const handleGenerateQR = async (eventId, eventTitle) => {
     try {
-      const response = await fetch(`/api/qr/generate/${eventId}`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      if (response.ok) {
-        const data = await response.json();
-        setQrModal({ open: true, qrImage: data.data.qrCode, eventTitle });
-      } else {
-        const error = await response.json();
-        toast.error(error.message || 'Failed to generate QR code');
-      }
+      const response = await axios.post(`/api/qr/generate/${eventId}`);
+      setQrModal({ open: true, qrImage: response.data?.data?.qrCode, eventTitle });
     } catch (error) {
-      toast.error('Error generating QR code');
+      toast.error(error.response?.data?.message || 'Failed to generate QR code');
     }
   };
 

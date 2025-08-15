@@ -258,8 +258,30 @@ router.get('/:id', authenticateToken, async (req, res) => {
       [id, req.user.id]
     );
 
+    // Aggregate counts
+    const registrationsCountRow = await getRow(
+      'SELECT COUNT(*) as count FROM event_registrations WHERE event_id = ?',
+      [id]
+    );
+    const waitlistCountRow = await getRow(
+      'SELECT COUNT(*) as count FROM waitlist WHERE event_id = ? AND status = "waiting"',
+      [id]
+    );
+    const checkInsCountRow = await getRow(
+      'SELECT COUNT(*) as count FROM attendance WHERE event_id = ?',
+      [id]
+    );
+
     const eventData = {
       ...event,
+      // Flattened count fields for client compatibility
+      attendeeCount: registrationsCountRow.count || 0,
+      checkInCount: checkInsCountRow.count || 0,
+      waitlistCount: waitlistCountRow.count || 0,
+      // Also provide snake_case variants if needed elsewhere
+      registration_count: registrationsCountRow.count || 0,
+      checked_in_count: checkInsCountRow.count || 0,
+      waitlist_count: waitlistCountRow.count || 0,
       userStatus: {
         isRegistered: !!registration,
         isOnWaitlist: !!waitlistEntry,

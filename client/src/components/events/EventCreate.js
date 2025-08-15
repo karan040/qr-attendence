@@ -4,6 +4,7 @@ import { FiSave, FiX } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import Loading from '../common/Loading';
 import './EventCreate.css';
+import axios from '../../axios';
 
 const EventCreate = () => {
   const navigate = useNavigate();
@@ -33,35 +34,36 @@ const EventCreate = () => {
     setLoading(true);
 
     try {
-      const eventData = {
-        ...formData,
-        date: `${formData.date}T${formData.time}:00.000Z`
+      const payload = {
+        title: formData.title,
+        description: formData.description,
+        date: formData.date,
+        time: formData.time,
+        location: formData.location,
+        capacity: formData.capacity,
+        duration: formData.duration,
+        requirements: formData.requirements,
+        status: formData.status
       };
 
-      const response = await fetch('/api/events', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify(eventData)
-      });
+      const response = await axios.post('/api/events', payload);
 
-      if (response.ok) {
-        const data = await response.json();
-        toast.success('Event created successfully!');
-        const eventId = data.data?.id;
-        if (eventId) {
-          navigate(`/events/${eventId}`);
-        } else {
-          toast.error('Event created but no event ID returned!');
-        }
+      toast.success('Event created successfully!');
+      const eventId = response?.data?.data?.id;
+      if (eventId) {
+        navigate(`/events/${eventId}`);
       } else {
-        const error = await response.json();
-        toast.error(error.message || 'Failed to create event');
+        toast.error('Event created but no event ID returned!');
       }
     } catch (error) {
-      console.log('Error creating event',  error);
+      const apiMessage = error.response?.data?.message;
+      const apiErrors = error.response?.data?.errors;
+      if (apiErrors && typeof apiErrors === 'object') {
+        const firstError = Object.values(apiErrors)[0];
+        toast.error(firstError || 'Failed to create event');
+      } else {
+        toast.error(apiMessage || 'Failed to create event');
+      }
     } finally {
       setLoading(false);
     }
