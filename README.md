@@ -320,4 +320,4 @@ For support and questions:
 
 ---
 
-**Built with ❤️ for efficient event management** 
+**Built with ❤️ for efficient event management** # qr-attendence
